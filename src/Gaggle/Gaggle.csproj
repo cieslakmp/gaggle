@@ -34,6 +34,10 @@
     <PackageReference Include="NAudio" Version="3.0.1" />
     <PackageReference Include="Whisper.net" Version="1.9.1" />
     <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
+    <!-- The GPU build, under runtimes/vulkan/, so it ships in the release zip with the
+         CPU one. Whisper.net tries it first and falls back to the CPU on a machine
+         without Vulkan, so nobody has to install anything. See Speech/SpeechRuntime. -->
+    <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
   </ItemGroup>
 
 </Project>

@@ -62,6 +62,7 @@ public static class IssueLink
             $"Model:       {config.WhisperModelFile}",
             $"Language:    {SpokenLanguage.Describe(config.Language)} ({config.Language})",
             $"Translate:   {config.TranslateToEnglish}",
+            $"Runtime:     {SpeechRuntime.Loaded ?? "not loaded"}{(config.ForceCpu ? " (CPU forced)" : "")}",
             $"Microphone:  {microphone}",
             $"Fast:        {config.FastTranscription}",
             $"Review:      {config.ReviewBeforeSending}",
