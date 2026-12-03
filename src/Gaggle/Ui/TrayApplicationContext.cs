@@ -495,10 +495,13 @@ internal sealed class TrayApplicationContext : ApplicationContext
                 return;
             }
 
+            string? prompt = VocabularyPrompt.Build(_config.Vocabulary);
+
             var options = new TranscriptionOptions
             {
                 Language = _config.Language,
                 KeepSpokenLanguage = !_config.TranslateToEnglish,
+                Prompt = prompt,
                 Threads = _config.TranscriptionThreads,
                 AudioContextSize = _config.FastTranscription
                     ? TranscriptionOptions.AudioContextFor(MicrophoneRecorder.CalculateDuration(audio))
@@ -520,6 +523,15 @@ internal sealed class TrayApplicationContext : ApplicationContext
                 outputLanguage: options.TranslateToEnglish
                     ? SpokenLanguage.EnglishCode
                     : _config.Language);
+
+            // Noise that is loud but wordless — wind, a cough, the canopy — gets past
+            // the RMS gate and gives Whisper nothing to work with, and what comes back
+            // is the vocabulary read out. Asked here rather than inside the sanitiser,
+            // which has no business knowing what a prompt is.
+            if (VocabularyPrompt.IsEcho(message, prompt))
+            {
+                message = null;
+            }
 
             if (message is null)
             {
