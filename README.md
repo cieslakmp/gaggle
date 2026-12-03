@@ -190,7 +190,8 @@ mode too.
 | `MaxRecordingSeconds` | `5` | Longest message, and how long you hold to throw one away |
 | `SilenceThresholdRms` | `0.005` | Below this, audio is never transcribed |
 | `WhisperModelFile` | `ggml-base.en.bin` | Model in `%APPDATA%\Gaggle` |
-| `Language` | `en` | `en` or `auto` from the tray; `pl`/`de`/`es` by hand to pin one |
+| `Language` | `en` | `en` or `auto` from the tray; `pl`/`de`/`es`/`it` to pin one |
+| `TranslateToEnglish` | `true` | `false` types speech in the language it was spoken in — see [Typing as spoken](#typing-as-spoken) |
 | `UiLanguage` | Windows display language | `English` or `Polish` — the language Gaggle's own menus are written in |
 | `TranscriptionThreads` | `0` | `0` uses every hardware thread. Lower it if Condor stutters |
 | `FastTranscription` | `true` | Trims Whisper's 30-second window to what you actually said |
@@ -200,8 +201,8 @@ mode too.
 
 ## Languages
 
-Right-click the tray icon → **Speech language**. There are two choices, because there
-are only two behaviours:
+Right-click the tray icon → **Speech language**. While Gaggle is translating there
+are two choices, because there are only two behaviours:
 
 | Choice | What happens | Model |
 |---|---|---|
@@ -213,11 +214,13 @@ English prefers an English build you already have and offers the same tier if yo
 none; switching to *any language* does the same with the multilingual builds. Declining
 the download leaves the language alone, so nothing breaks.
 
-There is no per-language picker, and that is deliberate. With translation on, Whisper
-decodes Polish, German and Spanish into English through the same path and produces
-near-identical output whichever you name — so a menu of languages would imply a
-decision that is not really being made. If detection ever picks wrong for you, you can
-still pin a language by hand: set `Language` in the config file to `pl`, `de` or `es`.
+There is no per-language picker while translating, and that is deliberate: Whisper
+decodes Polish, German, Spanish and Italian into English through the same path and
+produces near-identical output whichever you name — so a menu of languages would
+imply a decision that is not really being made. If detection ever picks wrong for you,
+you can still pin a language by hand: set `Language` in the config file to `pl`, `de`,
+`es` or `it`. Turn translation off and the menu lists them all, because then the choice
+decides what goes out — see [Typing as spoken](#typing-as-spoken).
 
 | Model | Size | Use |
 |---|---|---|
@@ -228,6 +231,21 @@ still pin a language by hand: set `Language` in the config file to `pl`, `de` or
 Multilingual costs nothing extra in download size at the same tier: `ggml-base.bin` and
 `ggml-base.en.bin` are both 141 MB. The larger multilingual models are bigger because
 they are bigger models, not because they are multilingual.
+
+### Typing as spoken
+
+In a club or national race everybody speaks the same language, and English in the chat
+is just slower to read. Untick **Speech language → Translate into English** and Gaggle
+types what you said, in the language you said it. It is faster too: translation is the
+heaviest thing Whisper does.
+
+With translation off the menu lists every language, because now the choice changes what
+goes out. **Pin yours** rather than leaving it on *Detect automatically*: on a
+two-second call detection guesses wrong often enough to send a message in the wrong
+language.
+
+Accents are kept. If your keyboard layout cannot type one, that letter goes out without
+its accent — `perché` becomes `perche` — rather than being dropped.
 
 ### Interface language
 

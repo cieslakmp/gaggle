@@ -155,8 +155,8 @@ public sealed partial class Strings
             "~488 MB, best accuracy, ~2x slower",
             "~488 MB, najlepsza dokładność, ~2x wolniejszy"),
         "ggml-small.bin" => Pick(
-            "~488 MB, needed for Polish/German/Spanish",
-            "~488 MB, potrzebny do polskiego/niemieckiego/hiszpańskiego"),
+            "~488 MB, needed for any language but English",
+            "~488 MB, potrzebny do języków innych niż angielski"),
         "ggml-medium.bin" => Pick(
             "~1.5 GB, best non-English accuracy, ~3x slower",
             "~1,5 GB, najlepszy poza angielskim, ~3x wolniejszy"),

@@ -61,6 +61,7 @@ public static class IssueLink
             $"Windows:     {Environment.OSVersion.Version}",
             $"Model:       {config.WhisperModelFile}",
             $"Language:    {SpokenLanguage.Describe(config.Language)} ({config.Language})",
+            $"Translate:   {config.TranslateToEnglish}",
             $"Microphone:  {microphone}",
             $"Fast:        {config.FastTranscription}",
             $"Review:      {config.ReviewBeforeSending}",
