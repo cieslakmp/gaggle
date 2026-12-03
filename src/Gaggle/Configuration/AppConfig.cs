@@ -145,6 +145,14 @@ public sealed class AppConfig
     public IReadOnlyList<string> Vocabulary { get; set; } = [];
 
     /// <summary>
+    /// Runs Whisper on the processor even when a graphics card could do it. The GPU is
+    /// much faster, but it is also what is drawing Condor; if the sim stutters while a
+    /// message is being transcribed, turn this on. Takes effect at the next start,
+    /// because the native library is chosen once, before the first model loads.
+    /// </summary>
+    public bool ForceCpu { get; set; }
+
+    /// <summary>
     /// Decoder threads, or 0 for Whisper.net's default of every hardware thread.
     ///
     /// Transcription runs while Condor is rendering, so the default can leave the sim

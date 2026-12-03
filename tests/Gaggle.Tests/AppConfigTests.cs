@@ -88,6 +88,18 @@ public class AppConfigTests : IDisposable
     }
 
     [Fact]
+    public void TheGpuIsUsedUnlessTheConfigForbidsIt()
+    {
+        Assert.False(new AppConfig().ForceCpu);
+
+        var saved = new AppConfig { ForceCpu = true };
+
+        saved.SaveTo(_path);
+
+        Assert.True(AppConfig.LoadFrom(_path).ForceCpu);
+    }
+
+    [Fact]
     public void ANullVocabularyLoadsAsEmpty()
     {
         Directory.CreateDirectory(_directory);

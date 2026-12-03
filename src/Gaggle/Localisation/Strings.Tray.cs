@@ -54,6 +54,15 @@ public sealed partial class Strings
             $"Messages are typed as spoken: {language}",
             $"Wiadomości są wpisywane tak, jak mówisz: {language}");
 
+    /// <summary>
+    /// Where transcription runs, appended to the status row of the menu (not to the
+    /// tooltip, which has no room). The runtime name is Whisper.net's.
+    /// </summary>
+    public string SpeechEngine(string runtime) =>
+        runtime.StartsWith("Cpu", StringComparison.OrdinalIgnoreCase)
+            ? Pick("on CPU", "na CPU")
+            : Pick($"on GPU ({runtime})", $"na GPU ({runtime})");
+
     public string PushToTalkSettings => Pick("Push-to-talk…", "Przycisk nadawania…");
 
     public string HandsFreeItem =>

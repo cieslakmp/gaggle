@@ -193,6 +193,7 @@ mode too.
 | `Language` | `en` | `en` or `auto` from the tray; `pl`/`de`/`es`/`it` to pin one |
 | `TranslateToEnglish` | `true` | `false` types speech in the language it was spoken in — see [Typing as spoken](#typing-as-spoken) |
 | `Vocabulary` | `[]` | Words Whisper should expect — see [Race vocabulary](#race-vocabulary) |
+| `ForceCpu` | `false` | Never use the graphics card for transcription. Takes a restart |
 | `UiLanguage` | Windows display language | `English` or `Polish` — the language Gaggle's own menus are written in |
 | `TranscriptionThreads` | `0` | `0` uses every hardware thread. Lower it if Condor stutters |
 | `FastTranscription` | `true` | Trims Whisper's 30-second window to what you actually said |
@@ -286,6 +287,11 @@ heavier than the English ones. Two knobs, both in the config file:
 - `TranscriptionThreads` defaults to every hardware thread on the machine. If a message
   causes a frame-rate hitch, set it to your physical core count or half your logical
   one — Condor needs cores too.
+
+Gaggle uses the graphics card when it can, through Vulkan — NVIDIA, AMD and Intel
+drivers all provide it, so there is nothing to install. The tray menu's status line
+says which it is using (*on GPU (Vulkan)* or *on CPU*). If Condor stutters while a
+message is transcribed, set `ForceCpu` to `true` and restart Gaggle.
 
 If it is still too slow, use Small rather than Medium.
 

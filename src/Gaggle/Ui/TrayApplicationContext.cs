@@ -78,6 +78,10 @@ internal sealed class TrayApplicationContext : ApplicationContext
         // reads Strings.Current, which starts out English.
         Strings.Use(_config.UiLanguage);
 
+        // Before the first model load below, which is what makes Whisper.net pick its
+        // native library for the life of the process.
+        SpeechRuntime.Configure(_config.ForceCpu);
+
         _watcher = new CondorWatcher(_config.ProcessName);
         _sender = new ChatSender(_watcher);
 
@@ -1376,7 +1380,11 @@ internal sealed class TrayApplicationContext : ApplicationContext
             : !_watcher.IsRunning ? Strings.Current.StatusWaitingFor(_config.ProcessName)
             : Strings.Current.StatusReady(_controller.Binding.Describe());
 
-        _statusItem.Text = state;
+        // The tooltip has no room for it; the menu row does.
+        string? runtime = SpeechRuntime.Loaded;
+        _statusItem.Text = runtime is null || _transcriber is null
+            ? state
+            : $"{state} · {Strings.Current.SpeechEngine(runtime)}";
         _tray.Text = Truncate($"{AppInfo.Name} {AppInfo.Version} — {state}", TrayTextLimit);
         _tray.Icon = ready ? TrayIcons.Ready : TrayIcons.Idle;
     }
