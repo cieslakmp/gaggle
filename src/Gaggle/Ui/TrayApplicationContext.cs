@@ -498,6 +498,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
             var options = new TranscriptionOptions
             {
                 Language = _config.Language,
+                KeepSpokenLanguage = !_config.TranslateToEnglish,
                 Threads = _config.TranscriptionThreads,
                 AudioContextSize = _config.FastTranscription
                     ? TranscriptionOptions.AudioContextFor(MicrophoneRecorder.CalculateDuration(audio))
@@ -506,13 +507,19 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
             string raw = await transcriber.TranscribeAsync(audio, options);
 
-            // Folded unconditionally: InputSender.TypeChar drops characters the layout
-            // cannot produce without an error, and that bites whenever a non-English
-            // word survives — translated or not. It is a no-op on English.
+            // Translated output is folded: InputSender.TypeChar drops characters the
+            // layout cannot produce without an error, and a non-English word that
+            // survives translation is better without its accent than without its
+            // letter. Output typed as spoken keeps its accents, because the pilot's own
+            // keyboard most likely has them; ChatSender folds a character only when the
+            // layout cannot type it.
             string? message = MessageSanitiser.Clean(
                 raw,
                 _config.MaxMessageLength,
-                foldToAscii: true);
+                foldToAscii: options.TranslateToEnglish,
+                outputLanguage: options.TranslateToEnglish
+                    ? SpokenLanguage.EnglishCode
+                    : _config.Language);
 
             if (message is null)
             {
@@ -663,19 +670,55 @@ internal sealed class TrayApplicationContext : ApplicationContext
     {
         parent.DropDownItems.Clear();
 
-        foreach (SpokenLanguage language in SpokenLanguage.MenuChoices)
+        bool translating = _config.TranslateToEnglish;
+
+        // Translating, every language comes out as the same English, so the menu offers
+        // the two states that exist. Typed as spoken, the language is the output and
+        // pinning it is a real choice, so every one is offered.
+        foreach (SpokenLanguage language in translating ? SpokenLanguage.MenuChoices : SpokenLanguage.Available)
         {
-            var item = new ToolStripMenuItem(Strings.Current.SpokenLanguageName(language.Code))
+            string caption = !translating && SpokenLanguage.IsAuto(language.Code)
+                ? Strings.Current.DetectAutomatically
+                : Strings.Current.SpokenLanguageName(language.Code);
+
+            var item = new ToolStripMenuItem(caption)
             {
-                // A config pinned to "pl" is still English-in-English-out as far as
+                // Translating, a config pinned to "pl" is still English out as far as
                 // this menu is concerned, so it checks the same row as "auto".
-                Checked = SpokenLanguage.IsEnglish(language.Code)
-                    == SpokenLanguage.IsEnglish(_config.Language),
+                Checked = translating
+                    ? SpokenLanguage.IsEnglish(language.Code) == SpokenLanguage.IsEnglish(_config.Language)
+                    : string.Equals(language.Code, _config.Language, StringComparison.OrdinalIgnoreCase),
             };
 
             item.Click += async (_, _) => await SelectLanguageAsync(language);
             parent.DropDownItems.Add(item);
         }
+
+        parent.DropDownItems.Add(new ToolStripSeparator());
+
+        var translate = new ToolStripMenuItem(Strings.Current.TranslateToEnglishItem)
+        {
+            Checked = translating,
+        };
+
+        translate.Click += (_, _) => ToggleTranslation();
+        parent.DropDownItems.Add(translate);
+    }
+
+    /// <summary>
+    /// International race or club race. Touches neither the language nor the model, so
+    /// there is nothing to check and nothing to reload: the next utterance reads it.
+    /// </summary>
+    private void ToggleTranslation()
+    {
+        _config.TranslateToEnglish = !_config.TranslateToEnglish;
+        _config.Save();
+
+        ShowStatus(_config.TranslateToEnglish
+            ? Strings.Current.NowTranslating
+            : Strings.Current.NowTypingAsSpoken(SpokenLanguage.IsAuto(_config.Language)
+                ? Strings.Current.DetectAutomatically
+                : Strings.Current.SpokenLanguageName(_config.Language)));
     }
 
     /// <summary>
@@ -784,6 +827,15 @@ internal sealed class TrayApplicationContext : ApplicationContext
     /// </summary>
     private async Task<bool> EnsureMultilingualModelAsync(SpokenLanguage language)
     {
+        // With translation off the menu moves between non-English languages, and each
+        // of those moves lands here. The model already serving one serves them all;
+        // swapping it for the first one on disk would quietly trade Medium for Small.
+        if (ModelInstaller.IsMultilingualFile(_config.WhisperModelFile)
+            && ModelInstaller.IsInstalled(_config.ModelPath))
+        {
+            return true;
+        }
+
         if (DownloadAlreadyRunning())
         {
             return false;

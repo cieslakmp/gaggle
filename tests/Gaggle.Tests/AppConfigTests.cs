@@ -53,6 +53,29 @@ public class AppConfigTests : IDisposable
     }
 
     [Fact]
+    public void AConfigWrittenBeforeTheTranslationSettingKeepsTranslating()
+    {
+        // The key is absent, and nobody's messages should change language because they
+        // took an update.
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(_path, """{ "ProcessName": "Condor", "Language": "pl" }""");
+
+        Assert.True(AppConfig.LoadFrom(_path).TranslateToEnglish);
+    }
+
+    [Fact]
+    public void TheTranslationSettingRoundTrips()
+    {
+        var saved = new AppConfig { Language = "it", TranslateToEnglish = false };
+
+        saved.SaveTo(_path);
+        AppConfig loaded = AppConfig.LoadFrom(_path);
+
+        Assert.Equal("it", loaded.Language);
+        Assert.False(loaded.TranslateToEnglish);
+    }
+
+    [Fact]
     public void DefaultBindingIsCapsLock()
     {
         AppConfig config = AppConfig.LoadFrom(_path);

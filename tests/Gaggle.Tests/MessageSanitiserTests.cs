@@ -186,4 +186,74 @@ public class MessageSanitiserTests
 
         Assert.Equal(message, MessageSanitiser.Clean(message, MaxLength, foldToAscii: true));
     }
+
+    // ----------------------------------------------------- Output typed as spoken
+
+    [Theory]
+    [InlineData("Sottotitoli creati dalla comunità Amara.org")]
+    [InlineData("Sottotitoli creati dalla comunita Amara.org.")]
+    [InlineData("Grazie per la visione!")]
+    public void RejectsItalianHallucinationsWhenTheOutputIsItalian(string input)
+    {
+        Assert.Null(MessageSanitiser.Clean(input, MaxLength, outputLanguage: "it"));
+    }
+
+    [Theory]
+    [InlineData("Napisy stworzone przez społeczność Amara.org", "pl")]
+    [InlineData("Untertitel der Amara.org-Community", "de")]
+    [InlineData("Subtítulos realizados por la comunidad de Amara.org", "es")]
+    public void RejectsTheSubtitleCreditsInEachLanguage(string input, string language)
+    {
+        Assert.Null(MessageSanitiser.Clean(input, MaxLength, outputLanguage: language));
+    }
+
+    [Fact]
+    public void UnderDetectionEveryLanguagesListApplies()
+    {
+        // Typed as spoken with the language left to detection, the output could be in
+        // any of them.
+        Assert.Null(MessageSanitiser.Clean("Grazie per la visione.", MaxLength, outputLanguage: "auto"));
+        Assert.Null(MessageSanitiser.Clean("Untertitel der Amara.org-Community", MaxLength, outputLanguage: "auto"));
+    }
+
+    [Fact]
+    public void TheEnglishListStillAppliesToOutputThatIsNotEnglish()
+    {
+        // Whisper reaches for "Thank you." from silence whatever it was asked for.
+        Assert.Null(MessageSanitiser.Clean("Thank you.", MaxLength, outputLanguage: "it"));
+    }
+
+    [Theory]
+    [InlineData("Grazie.")]
+    [InlineData("grazie")]
+    public void AThankYouInItalianStillSends(string message)
+    {
+        // A real message in a club race, far more often than it is a hallucination.
+        Assert.Equal(message, MessageSanitiser.Clean(message, MaxLength, outputLanguage: "it"));
+    }
+
+    [Fact]
+    public void ALanguagesListDoesNotApplyToEnglishOutput()
+    {
+        // Translated output is English; "grazie" in it is a word somebody said.
+        Assert.Equal("Grazie", MessageSanitiser.Clean("Grazie", MaxLength, outputLanguage: "en"));
+        Assert.Equal("Grazie", MessageSanitiser.Clean("Grazie", MaxLength));
+    }
+
+    [Fact]
+    public void AStockPhraseInsideARealMessageStillSends()
+    {
+        const string message = "Grazie, ci vediamo al traguardo";
+
+        Assert.Equal(message, MessageSanitiser.Clean(message, MaxLength, outputLanguage: "it"));
+    }
+
+    [Theory]
+    [InlineData("sono in termica sopra il Cornizzolo, due metri")]
+    [InlineData("base nubi a milleottocento")]
+    [InlineData("perché sei così basso?")]
+    public void KeepsItalianRadioCallsAndTheirAccents(string message)
+    {
+        Assert.Equal(message, MessageSanitiser.Clean(message, MaxLength, outputLanguage: "it"));
+    }
 }

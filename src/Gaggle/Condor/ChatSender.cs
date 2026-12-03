@@ -1,6 +1,7 @@
 using Gaggle.Configuration;
 using Gaggle.Interop;
 using Gaggle.Localisation;
+using Gaggle.Text;
 
 namespace Gaggle.Condor;
 
@@ -114,7 +115,7 @@ public sealed class ChatSender : IDisposable
 
         foreach (char ch in message)
         {
-            if (!InputSender.TypeChar(ch, layout, config.KeyDelayMs))
+            if (!TypeOrFold(ch, layout, config.KeyDelayMs))
             {
                 skipped.Add(ch);
             }
@@ -137,5 +138,29 @@ public sealed class ChatSender : IDisposable
         return skipped.Count > 0
             ? new SendResult(SendOutcome.UnsupportedCharacters, new string(skipped.Distinct().ToArray()))
             : new SendResult(SendOutcome.Sent);
+    }
+
+    /// <summary>
+    /// Types a character as it is, or failing that without its accent.
+    ///
+    /// Text typed as spoken keeps its accents, because on a layout that has them —
+    /// an Italian keyboard has "é" and "à" on keys of their own — folding them first
+    /// would throw away something the pilot can type. On a layout that does not, the
+    /// bare letter is better than nothing: "perché" reaching chat as "perche" reads
+    /// fine, as "perch" it does not. A character with no plain form ("ł", "ß") is
+    /// still reported as skipped.
+    /// </summary>
+    private static bool TypeOrFold(char ch, IntPtr layout, int keyDelayMs)
+    {
+        if (InputSender.TypeChar(ch, layout, keyDelayMs))
+        {
+            return true;
+        }
+
+        string folded = MessageSanitiser.FoldToAscii(new string(ch, 1));
+
+        return folded.Length == 1
+            && folded[0] != ch
+            && InputSender.TypeChar(folded[0], layout, keyDelayMs);
     }
 }

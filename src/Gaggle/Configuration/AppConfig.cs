@@ -116,10 +116,25 @@ public sealed class AppConfig
 
     /// <summary>
     /// The language the pilot speaks: a two-letter Whisper code, or "auto". Anything
-    /// other than "en" is translated to English before it reaches chat, and requires
-    /// a multilingual model — the ".en" builds contain English and nothing else.
+    /// other than "en" requires a multilingual model — the ".en" builds contain
+    /// English and nothing else — and is translated to English before it reaches chat
+    /// unless <see cref="TranslateToEnglish"/> is off.
     /// </summary>
     public string Language { get; set; } = SpokenLanguage.EnglishCode;
+
+    /// <summary>
+    /// Whether speech that is not English is translated into English before it is
+    /// typed. On by default, because a shared chat in an international race wants one
+    /// common language, and that is how it always worked.
+    ///
+    /// Off is for a club or national race run in one language: an Italian pilot in an
+    /// Italian race wants "sono in termica" in chat, not "I'm in a thermal". Translation
+    /// is also the slow part — the decoder produces English from Italian audio — so
+    /// off is faster as well. With it off, pin <see cref="Language"/> rather than
+    /// leaving it on "auto": detection on a two-second call guesses wrong, and the
+    /// guess decides what language the message goes out in.
+    /// </summary>
+    public bool TranslateToEnglish { get; set; } = true;
 
     /// <summary>
     /// Decoder threads, or 0 for Whisper.net's default of every hardware thread.

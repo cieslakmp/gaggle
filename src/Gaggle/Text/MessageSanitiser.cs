@@ -47,6 +47,35 @@ public static partial class MessageSanitiser
         "the end",
     };
 
+    /// <summary>
+    /// The same failure in the languages that can now reach chat untranslated. Kept
+    /// beside <see cref="Hallucinations"/> rather than merged into it: that list is
+    /// Whisper's English output and stays English, and these only apply when the
+    /// output is not English.
+    ///
+    /// Written without trailing punctuation and without accents, and compared the
+    /// same way (<see cref="PhraseKey"/>), because Whisper is not consistent about
+    /// either. Still matched against the whole message, so "grazie, ci vediamo in
+    /// finale" goes out. Only phrases actually seen from Whisper belong here — a
+    /// guess at what it might say is a message that will one day be swallowed.
+    ///
+    /// "Grazie" alone is deliberately absent, although Whisper does produce it from
+    /// silence: in an Italian race it is also one of the commonest real messages, and
+    /// the RMS gate is what keeps silence away from here in the first place.
+    /// </summary>
+    private static readonly Dictionary<string, HashSet<string>> HallucinationsByLanguage =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["it"] = Phrases(
+                "sottotitoli creati dalla comunita amara.org",
+                "sottotitoli a cura di qtss",
+                "sottotitoli e revisione a cura di qtss",
+                "grazie per la visione"),
+            ["pl"] = Phrases("napisy stworzone przez społeczność amara.org"),
+            ["de"] = Phrases("untertitel der amara.org-community"),
+            ["es"] = Phrases("subtitulos realizados por la comunidad de amara.org"),
+        };
+
     private static readonly Dictionary<char, string> Replacements = new()
     {
         ['‘'] = "'",
@@ -77,7 +106,18 @@ public static partial class MessageSanitiser
     /// "opata" with no error anywhere. Folding first loses the accent instead of the
     /// letter. Lossless for text that is already English.
     /// </param>
-    public static string? Clean(string? raw, int maxLength, bool foldToAscii = false)
+    /// <param name="outputLanguage">
+    /// The language the transcript is in: null or "en" when it is English, translated
+    /// or not; a code when it was typed as spoken; "auto" when it was typed as spoken
+    /// and the language was left to detection, which checks every list there is. The
+    /// English list applies whatever this says — Whisper reaches for English stock
+    /// phrases from silence whatever it was asked for.
+    /// </param>
+    public static string? Clean(
+        string? raw,
+        int maxLength,
+        bool foldToAscii = false,
+        string? outputLanguage = null)
     {
         if (string.IsNullOrWhiteSpace(raw))
         {
@@ -115,7 +155,9 @@ public static partial class MessageSanitiser
 
         text = WhitespaceRun().Replace(builder.ToString(), " ").Trim();
 
-        if (text.Length == 0 || Hallucinations.Contains(text))
+        if (text.Length == 0
+            || Hallucinations.Contains(text)
+            || IsLocalHallucination(text, outputLanguage))
         {
             return null;
         }
@@ -133,6 +175,40 @@ public static partial class MessageSanitiser
 
         return Truncate(text, maxLength);
     }
+
+    private static bool IsLocalHallucination(string text, string? outputLanguage)
+    {
+        if (string.IsNullOrEmpty(outputLanguage) || Speech.SpokenLanguage.IsEnglish(outputLanguage))
+        {
+            return false;
+        }
+
+        string key = PhraseKey(text);
+
+        if (Speech.SpokenLanguage.IsAuto(outputLanguage))
+        {
+            return HallucinationsByLanguage.Values.Any(phrases => phrases.Contains(key));
+        }
+
+        return HallucinationsByLanguage.TryGetValue(outputLanguage, out HashSet<string>? known)
+            && known.Contains(key);
+    }
+
+    private static HashSet<string> Phrases(params ReadOnlySpan<string> phrases)
+    {
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (string phrase in phrases)
+        {
+            set.Add(PhraseKey(phrase));
+        }
+
+        return set;
+    }
+
+    /// <summary>A phrase without its accents or the punctuation it ends on.</summary>
+    private static string PhraseKey(string phrase) =>
+        FoldToAscii(phrase).Trim().TrimEnd('.', '!', '?', '…').TrimEnd();
 
     /// <summary>Trims to the length limit, preferring a word boundary.</summary>
     private static string Truncate(string text, int maxLength)
