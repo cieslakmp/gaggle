@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Gaggle.Localisation;
@@ -202,21 +203,29 @@ public static class FileDownloader
 /// </summary>
 public readonly record struct DownloadProgress(long BytesReceived, long? TotalBytes)
 {
+    private const double Megabyte = 1024 * 1024;
+
     public double? Fraction => TotalBytes is > 0 ? (double)BytesReceived / TotalBytes.Value : null;
 
     /// <summary>Human-readable form, e.g. "42% — 62.1 of 141.1 MB".</summary>
     public string Describe()
     {
-        const double Megabyte = 1024 * 1024;
-
         if (TotalBytes is > 0)
         {
             return Strings.Current.DownloadedOf(
                 $"{Fraction!.Value:P0}",
-                $"{BytesReceived / Megabyte:F1}",
-                $"{TotalBytes.Value / Megabyte:F1}");
+                Megabytes(BytesReceived),
+                Megabytes(TotalBytes.Value));
         }
 
-        return $"{BytesReceived / Megabyte:F1} MB";
+        return $"{Megabytes(BytesReceived)} MB";
     }
+
+    /// <summary>
+    /// Invariant on purpose. The language Gaggle speaks is a setting of its own, so
+    /// taking the decimal separator from Windows instead puts "1,0 MB" in the middle of
+    /// an English menu - which is what happens on Polish Windows.
+    /// </summary>
+    private static string Megabytes(long bytes) =>
+        (bytes / Megabyte).ToString("F1", CultureInfo.InvariantCulture);
 }

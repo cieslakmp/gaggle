@@ -1,3 +1,4 @@
+using System.Globalization;
 using Gaggle.Net;
 using Gaggle.Speech;
 
@@ -48,6 +49,25 @@ public class DownloadProgressTests
 
         Assert.Equal("1.0 MB", text);
         Assert.DoesNotContain("%", text);
+    }
+
+    [Fact]
+    public void DescribesSizesTheSameWhateverWindowsUsesForADecimalPoint()
+    {
+        // This is why the bug shipped: CI and most pilots have a decimal point, so the
+        // assertions above pass there whether or not the formatting is pinned. On
+        // Polish Windows the same code said "1,0 MB" and only the test failed.
+        CultureInfo original = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = new CultureInfo("pl-PL");
+
+        try
+        {
+            Assert.Equal("1.0 MB", new DownloadProgress(1_048_576, null).Describe());
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = original;
+        }
     }
 
     [Fact]
