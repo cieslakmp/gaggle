@@ -716,9 +716,10 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
         ShowStatus(_config.TranslateToEnglish
             ? Strings.Current.NowTranslating
-            : Strings.Current.NowTypingAsSpoken(SpokenLanguage.IsAuto(_config.Language)
-                ? Strings.Current.DetectAutomatically
-                : Strings.Current.SpokenLanguageName(_config.Language)));
+            : SpokenLanguage.IsAuto(_config.Language)
+                ? Strings.Current.NowTypingAsDetected
+                : Strings.Current.NowTypingAsSpoken(
+                    Strings.Current.SpokenLanguageName(_config.Language)));
     }
 
     /// <summary>

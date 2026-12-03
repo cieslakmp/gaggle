@@ -41,6 +41,18 @@ public sealed partial class Strings
     public string NowTranslating =>
         Pick("Messages are translated into English", "Wiadomości są tłumaczone na angielski");
 
+    /// <summary>
+    /// The same, with the language left to detection, where naming one would be a lie.
+    ///
+    /// The Polish is missing on purpose, and <c>StringsTests</c> is red until it is
+    /// written: that is what the test is for. Do not reach for the English in both
+    /// slots to make the build pass.
+    /// </summary>
+    public string NowTypingAsDetected =>
+        Pick(
+            "Messages are typed as spoken, in whatever language is detected",
+            "Messages are typed as spoken, in whatever language is detected");
+
     public string NowTypingAsSpoken(string language) =>
         Pick(
             $"Messages are typed as spoken: {language}",
