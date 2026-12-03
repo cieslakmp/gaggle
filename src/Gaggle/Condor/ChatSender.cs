@@ -97,6 +97,16 @@ public sealed class ChatSender : IDisposable
 
         IntPtr layout = InputSender.GetLayoutFor(window);
 
+        // Not one character of this is typable here. Typed as spoken, a mis-detected
+        // language comes back in a script the layout has no keys for at all, and the
+        // macro would otherwise open the chat prompt, type nothing, and tap Enter on an
+        // empty line. What Condor makes of a blank message is its own business; a chat
+        // prompt left open instead would swallow the next keys pressed in the sim.
+        if (!message.Any(ch => Typable(ch, layout) is not null))
+        {
+            return new SendResult(SendOutcome.NothingToSend);
+        }
+
         // The PTT or confirm key may still be physically held; typing with Ctrl or
         // Shift stuck down would send the wrong characters entirely.
         InputSender.ReleaseHeldModifiers(layout);
@@ -115,7 +125,11 @@ public sealed class ChatSender : IDisposable
 
         foreach (char ch in message)
         {
-            if (!TypeOrFold(ch, layout, config.KeyDelayMs))
+            char? typable = Typable(ch, layout);
+
+            // A typable character that SendInput still refuses is UIPI blocking us, and
+            // counts as skipped the same way: the rest of the message is worth typing.
+            if (typable is null || !InputSender.TypeChar(typable.Value, layout, config.KeyDelayMs))
             {
                 skipped.Add(ch);
             }
@@ -141,26 +155,30 @@ public sealed class ChatSender : IDisposable
     }
 
     /// <summary>
-    /// Types a character as it is, or failing that without its accent.
+    /// The character this layout can type for <paramref name="ch"/>: itself, or failing
+    /// that the same letter without its accent. Null when it has neither.
     ///
     /// Text typed as spoken keeps its accents, because on a layout that has them —
     /// an Italian keyboard has "é" and "à" on keys of their own — folding them first
     /// would throw away something the pilot can type. On a layout that does not, the
     /// bare letter is better than nothing: "perché" reaching chat as "perche" reads
-    /// fine, as "perch" it does not. A character with no plain form ("ł", "ß") is
-    /// still reported as skipped.
+    /// fine, as "perch" it does not. A character with no plain form ("ł", "ß",
+    /// anything Cyrillic) has neither, and is reported as skipped.
+    ///
+    /// Asking before typing rather than trying and falling back is what lets the whole
+    /// message be checked while the chat prompt is still shut.
     /// </summary>
-    private static bool TypeOrFold(char ch, IntPtr layout, int keyDelayMs)
+    private static char? Typable(char ch, IntPtr layout)
     {
-        if (InputSender.TypeChar(ch, layout, keyDelayMs))
+        if (InputSender.CanTypeChar(ch, layout))
         {
-            return true;
+            return ch;
         }
 
         string folded = MessageSanitiser.FoldToAscii(new string(ch, 1));
 
-        return folded.Length == 1
-            && folded[0] != ch
-            && InputSender.TypeChar(folded[0], layout, keyDelayMs);
+        return folded.Length == 1 && folded[0] != ch && InputSender.CanTypeChar(folded[0], layout)
+            ? folded[0]
+            : null;
     }
 }
