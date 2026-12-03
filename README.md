@@ -192,6 +192,7 @@ mode too.
 | `WhisperModelFile` | `ggml-base.en.bin` | Model in `%APPDATA%\Gaggle` |
 | `Language` | `en` | `en` or `auto` from the tray; `pl`/`de`/`es`/`it` to pin one |
 | `TranslateToEnglish` | `true` | `false` types speech in the language it was spoken in — see [Typing as spoken](#typing-as-spoken) |
+| `Vocabulary` | `[]` | Words Whisper should expect — see [Race vocabulary](#race-vocabulary) |
 | `UiLanguage` | Windows display language | `English` or `Polish` — the language Gaggle's own menus are written in |
 | `TranscriptionThreads` | `0` | `0` uses every hardware thread. Lower it if Condor stutters |
 | `FastTranscription` | `true` | Trims Whisper's 30-second window to what you actually said |
@@ -246,6 +247,19 @@ language.
 
 Accents are kept. If your keyboard layout cannot type one, that letter goes out without
 its accent — `perché` becomes `perche` — rather than being dropped.
+
+### Race vocabulary
+
+Whisper spells a word it has been told to expect far better than one it has to guess —
+and a race is full of words no training set had. List turnpoints, airfields, gliding
+terms and competition numbers in `Vocabulary`:
+
+```json
+"Vocabulary": ["Cornizzolo", "Bisbino", "Alzate Brianza", "Grigna", "termica", "sgancio", "FC1"]
+```
+
+Keep it short: only the first ~450 characters are used. A transcript that is nothing but
+the vocabulary read back — which Whisper can produce from wind noise — is dropped.
 
 ### Interface language
 

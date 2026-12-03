@@ -76,6 +76,27 @@ public class AppConfigTests : IDisposable
     }
 
     [Fact]
+    public void TheVocabularyRoundTripsAndDefaultsToEmpty()
+    {
+        Assert.Empty(new AppConfig().Vocabulary);
+
+        var saved = new AppConfig { Vocabulary = ["Cornizzolo", "termica"] };
+
+        saved.SaveTo(_path);
+
+        Assert.Equal(new[] { "Cornizzolo", "termica" }, AppConfig.LoadFrom(_path).Vocabulary);
+    }
+
+    [Fact]
+    public void ANullVocabularyLoadsAsEmpty()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(_path, """{ "Vocabulary": null }""");
+
+        Assert.Empty(AppConfig.LoadFrom(_path).Vocabulary);
+    }
+
+    [Fact]
     public void DefaultBindingIsCapsLock()
     {
         AppConfig config = AppConfig.LoadFrom(_path);
