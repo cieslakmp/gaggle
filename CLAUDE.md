@@ -22,7 +22,14 @@ checker — the logic that can be checked without Condor, a microphone or a joys
 Anything touching `Interop/`, and the update swap itself, needs real hardware or a real
 install and is verified by hand.
 
-`global.json` opts into Microsoft.Testing.Platform. The .NET 10 SDK refuses to run
+`global.json` pins the SDK to the 10.0.4xx band, and that is not tidiness: the hosted
+runner image gained .NET 11, MSBuild picks the newest SDK installed when nothing pins one,
+and SDK 11's single-file bundler *drops* Whisper's native libraries from the publish
+output — `NETSDK1236`, a warning, not an error. The CI and release workflows both assert
+`publish/runtimes/win-x64/whisper.dll` exists for that reason. Raise the pin only
+alongside a publish that is checked to still carry `runtimes`.
+
+`global.json` also opts into Microsoft.Testing.Platform. The .NET 10 SDK refuses to run
 tests through VSTest, and xunit.v3 hosts the new platform itself, so do not add
 Microsoft.NET.Test.Sdk or xunit.runner.visualstudio back: they reintroduce the VSTest
 targets and `dotnet test` fails outright.
