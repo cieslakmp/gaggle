@@ -40,6 +40,12 @@ public readonly record struct TranscriptionOptions
     public bool KeepSpokenLanguage { get; init; }
 
     /// <summary>
+    /// A fixed vocabulary handed to Whisper as its initial prompt — turnpoint names,
+    /// airfields, gliding terms — or null for none. See <see cref="VocabularyPrompt"/>.
+    /// </summary>
+    public string? Prompt { get; init; }
+
+    /// <summary>
     /// True when the transcript needs Whisper's translate task. Everything that is not
     /// explicitly English gets it, "auto" included — under auto-detection the spoken
     /// language is unknown until decoding has already started — unless the pilot has
