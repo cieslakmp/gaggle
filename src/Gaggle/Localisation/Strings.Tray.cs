@@ -43,15 +43,11 @@ public sealed partial class Strings
 
     /// <summary>
     /// The same, with the language left to detection, where naming one would be a lie.
-    ///
-    /// The Polish is missing on purpose, and <c>StringsTests</c> is red until it is
-    /// written: that is what the test is for. Do not reach for the English in both
-    /// slots to make the build pass.
     /// </summary>
     public string NowTypingAsDetected =>
         Pick(
             "Messages are typed as spoken, in whatever language is detected",
-            "Messages are typed as spoken, in whatever language is detected");
+            "Wiadomości są wpisywane tak jak mówisz, w wykrytym języku");
 
     public string NowTypingAsSpoken(string language) =>
         Pick(
