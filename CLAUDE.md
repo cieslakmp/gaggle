@@ -134,6 +134,18 @@ C# table of literal pairs rather than a set of `.resx` files, and why nothing he
 grow a satellite assembly without the packaging step and the updater's asset check
 changing with it.
 
+**Two native runtimes ship, and only one of them must always be there.** The GPU build
+lands in `runtimes/vulkan/win-x64` and the CPU build in `runtimes/win-x64`.
+`release.yml` packages `publish/runtimes` whole and `UpdateInstaller` copies the folder
+whole, so both ride along without either being named anywhere. The publish check asserts
+the CPU path alone, and that is the right one to assert: a Vulkan build that will not
+load falls back to the CPU, while a missing CPU build means no transcription at all.
+`Whisper.net.Runtime.Vulkan` also ships a Linux build, unconditionally and whatever the
+target framework, which is why `DropNonWindowsNativeLibraries` in the csproj drops every
+`.so` before publish — 58 MB that cannot run here, in a zip pilots download over club
+wifi. Nothing warns if that target stops matching: the zip just quietly grows by half
+again.
+
 **Anything downloaded is verified before it is used, and bounded while it arrives.** A
 ggml model is parsed by whisper.cpp in native code, so an unverified one is a
 memory-safety surface rather than merely a wrong file — which is why every

@@ -40,4 +40,14 @@
     <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
   </ItemGroup>
 
+  <!-- The Vulkan package ships its Linux build unconditionally, whatever the target
+       framework: five .so files, 58 MB, that cannot run on Windows and would sit in
+       every pilot's download and every in-app update. release.yml packages
+       publish/runtimes whole, so the only place to stop them is here. -->
+  <Target Name="DropNonWindowsNativeLibraries" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <None Remove="@(None->WithMetadataValue('Extension','.so'))" />
+    </ItemGroup>
+  </Target>
+
 </Project>
