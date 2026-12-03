@@ -120,6 +120,10 @@ elevation — and untick it to remove it again. There is no setting for this in
 `config.json`: the registry is the only copy, so the tick and what actually happens at
 logon cannot drift apart.
 
+Move the folder afterwards and the stored path would be stale, so Gaggle rewrites it the
+next time it starts from the new place. It cannot do that while it is not running, which
+is the one gap: the logon after the move is the one it misses.
+
 Gaggle sits idle until Condor is in the foreground, so there is nothing to gain from
 starting it later. It cannot start *itself* when `Condor.exe` appears — something would
 have to already be running to notice, which is the thing being avoided.

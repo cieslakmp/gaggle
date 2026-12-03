@@ -39,8 +39,19 @@ public static class StartupRegistration
     /// </summary>
     private static string Command => CommandFor(Environment.ProcessPath!);
 
+    /// <summary>What Windows has been told to run at logon, or null for nothing.</summary>
+    private static string? Registered
+    {
+        get
+        {
+            using RegistryKey? key = Registry.CurrentUser.OpenSubKey(RunKeyPath);
+
+            return key?.GetValue(ValueName) as string;
+        }
+    }
+
     /// <summary>True when Windows has been asked to start Gaggle at logon.</summary>
-    public static bool IsEnabled => Read() is not null;
+    public static bool IsEnabled => Registered is not null;
 
     /// <summary>
     /// Adds or removes the registration. A refused write is swallowed, which is honest
@@ -69,10 +80,20 @@ public static class StartupRegistration
         }
     }
 
-    private static string? Read()
+    /// <summary>
+    /// Points an existing registration at wherever the exe is now.
+    ///
+    /// Gaggle ships as a zip and the README tells people to extract it somewhere
+    /// permanent, which is an admission that they move it. A Run value naming a folder
+    /// that is gone is not something Windows reports: it is an app that quietly stopped
+    /// starting, with a ticked menu item still claiming otherwise. Running from the new
+    /// folder is what the user does next anyway, so that is where this heals it.
+    /// </summary>
+    public static void Refresh()
     {
-        using RegistryKey? key = Registry.CurrentUser.OpenSubKey(RunKeyPath);
-
-        return key?.GetValue(ValueName) as string;
+        if (Registered is string stale && stale != Command)
+        {
+            Set(true);
+        }
     }
 }

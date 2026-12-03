@@ -123,6 +123,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
         CueTones.Warm();
 
+        StartupRegistration.Refresh();
+
         _recorder.Failed += ex => BeginInvokeOnUi(() => UtteranceFailed(Strings.Current.MicrophoneError(ex.Message)));
 
         _controller = new PttController(_hook, _joystick);
