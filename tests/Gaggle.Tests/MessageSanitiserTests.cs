@@ -142,6 +142,9 @@ public class MessageSanitiserTests
     [Theory]
     [InlineData("café", "cafe")]
     [InlineData("naïve", "naive")]
+    [InlineData("Chełmiec", "Chelmiec")]
+    [InlineData("Łódź", "Lodz")]
+    [InlineData("Straße", "Strasse")]
     [InlineData("plain ascii", "plain ascii")]
     public void FoldToAsciiStripsDiacritics(string input, string expected)
     {

@@ -234,6 +234,14 @@ public static partial class MessageSanitiser
     /// <summary>Best-effort fold of accented characters to ASCII for stubborn layouts.</summary>
     public static string FoldToAscii(string text)
     {
+        // Decomposition handles any accent Unicode stores as letter-plus-mark, which
+        // is most of them. A letter whose stroke or ligature is part of the character
+        // itself has no decomposition, so it survives the loop below only to be dropped
+        // by a layout with no key for it — "Chełmiec" reaching a live race as
+        // "Chemiec". These are the ones the languages in SpokenLanguage.Available can
+        // produce; a script with no Latin form at all is still reported as skipped.
+        text = text.Replace("ł", "l").Replace("Ł", "L").Replace("ß", "ss");
+
         string decomposed = text.Normalize(NormalizationForm.FormD);
         var builder = new StringBuilder(decomposed.Length);
 

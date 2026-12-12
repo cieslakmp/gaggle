@@ -244,8 +244,9 @@ goes out. **Pin yours** rather than leaving it on *Detect automatically*: on a
 two-second call detection guesses wrong often enough to send a message in the wrong
 language.
 
-Accents are kept. If your keyboard layout cannot type one, that letter goes out without
-its accent — `perché` becomes `perche` — rather than being dropped.
+Accented letters go out without their accents: `perché` as `perche`, `Chełmiec` as
+`Chelmiec`. A keyboard layout can only type the keys it has, and a folded letter reads
+where a dropped one does not.
 
 ### Interface language
 

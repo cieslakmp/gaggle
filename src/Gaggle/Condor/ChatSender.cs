@@ -1,7 +1,6 @@
 using Gaggle.Configuration;
 using Gaggle.Interop;
 using Gaggle.Localisation;
-using Gaggle.Text;
 
 namespace Gaggle.Condor;
 
@@ -102,7 +101,7 @@ public sealed class ChatSender : IDisposable
         // macro would otherwise open the chat prompt, type nothing, and tap Enter on an
         // empty line. What Condor makes of a blank message is its own business; a chat
         // prompt left open instead would swallow the next keys pressed in the sim.
-        if (!message.Any(ch => Typable(ch, layout) is not null))
+        if (!message.Any(ch => InputSender.CanTypeChar(ch, layout)))
         {
             return new SendResult(SendOutcome.NothingToSend);
         }
@@ -125,11 +124,7 @@ public sealed class ChatSender : IDisposable
 
         foreach (char ch in message)
         {
-            char? typable = Typable(ch, layout);
-
-            // A typable character that SendInput still refuses is UIPI blocking us, and
-            // counts as skipped the same way: the rest of the message is worth typing.
-            if (typable is null || !InputSender.TypeChar(typable.Value, layout, config.KeyDelayMs))
+            if (!InputSender.TypeChar(ch, layout, config.KeyDelayMs))
             {
                 skipped.Add(ch);
             }
@@ -152,33 +147,5 @@ public sealed class ChatSender : IDisposable
         return skipped.Count > 0
             ? new SendResult(SendOutcome.UnsupportedCharacters, new string(skipped.Distinct().ToArray()))
             : new SendResult(SendOutcome.Sent);
-    }
-
-    /// <summary>
-    /// The character this layout can type for <paramref name="ch"/>: itself, or failing
-    /// that the same letter without its accent. Null when it has neither.
-    ///
-    /// Text typed as spoken keeps its accents, because on a layout that has them —
-    /// an Italian keyboard has "é" and "à" on keys of their own — folding them first
-    /// would throw away something the pilot can type. On a layout that does not, the
-    /// bare letter is better than nothing: "perché" reaching chat as "perche" reads
-    /// fine, as "perch" it does not. A character with no plain form ("ł", "ß",
-    /// anything Cyrillic) has neither, and is reported as skipped.
-    ///
-    /// Asking before typing rather than trying and falling back is what lets the whole
-    /// message be checked while the chat prompt is still shut.
-    /// </summary>
-    private static char? Typable(char ch, IntPtr layout)
-    {
-        if (InputSender.CanTypeChar(ch, layout))
-        {
-            return ch;
-        }
-
-        string folded = MessageSanitiser.FoldToAscii(new string(ch, 1));
-
-        return folded.Length == 1 && folded[0] != ch && InputSender.CanTypeChar(folded[0], layout)
-            ? folded[0]
-            : null;
     }
 }

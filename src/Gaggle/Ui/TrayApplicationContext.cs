@@ -516,7 +516,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
             string? message = MessageSanitiser.Clean(
                 raw,
                 _config.MaxMessageLength,
-                foldToAscii: options.TranslateToEnglish,
+                foldToAscii: true,
                 outputLanguage: options.TranslateToEnglish
                     ? SpokenLanguage.EnglishCode
                     : _config.Language);
