@@ -92,20 +92,27 @@ public static class VocabularyPrompt
         }
 
         string said = Normalise(transcript);
+        string[] terms = [.. prompt.Split(',').Select(Normalise).Where(term => term.Length > 0)];
 
-        if (said.Length == 0 || !$" {Normalise(prompt)} ".Contains($" {said} ", StringComparison.Ordinal))
+        // Whole terms, adjacent and in the prompt's order, and nothing besides. Counting
+        // the terms found anywhere in the transcript instead found "Alzate" a second time
+        // inside "Alzate Brianza", and swallowed a real call of the longer name.
+        for (int first = 0; first < terms.Length - 1; first++)
         {
-            return false;
+            string run = terms[first];
+
+            for (int next = first + 1; next < terms.Length; next++)
+            {
+                run = $"{run} {terms[next]}";
+
+                if (run == said)
+                {
+                    return true;
+                }
+            }
         }
 
-        int terms = prompt
-            .Split(',')
-            .Select(Normalise)
-            .Where(term => term.Length > 0)
-            .Distinct(StringComparer.Ordinal)
-            .Count(term => $" {said} ".Contains($" {term} ", StringComparison.Ordinal));
-
-        return terms >= 2;
+        return false;
     }
 
     /// <summary>

@@ -73,6 +73,14 @@ public class VocabularyPromptTests
     }
 
     [Fact]
+    public void OneTermThatContainsAnotherIsNotAnEcho()
+    {
+        // A task sheet really does carry "Alzate" and "Alzate Brianza" both, and calling
+        // the longer one matches the shorter one inside it.
+        Assert.False(VocabularyPrompt.IsEcho("Alzate Brianza", "Cornizzolo, Alzate, Alzate Brianza"));
+    }
+
+    [Fact]
     public void WithoutAPromptNothingIsAnEcho()
     {
         Assert.False(VocabularyPrompt.IsEcho("Cornizzolo, Bisbino", null));
