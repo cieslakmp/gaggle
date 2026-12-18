@@ -15,6 +15,7 @@ public class SpeechLanguageTests
     [InlineData("pl")]
     [InlineData("de")]
     [InlineData("es")]
+    [InlineData("it")]
     public void OffersTheLanguagesTheUserAskedFor(string code)
     {
         Assert.Contains(SpokenLanguage.Available, language => language.Code == code);
@@ -49,6 +50,7 @@ public class SpeechLanguageTests
     [InlineData("pl", true)]
     [InlineData("de", true)]
     [InlineData("es", true)]
+    [InlineData("it", true)]
     [InlineData("auto", true)]
     public void TranslatesEverythingExceptEnglish(string code, bool expected)
     {
@@ -57,6 +59,26 @@ public class SpeechLanguageTests
         var options = new TranscriptionOptions { Language = code };
 
         Assert.Equal(expected, options.TranslateToEnglish);
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("it")]
+    [InlineData("pl")]
+    [InlineData("auto")]
+    public void KeepingTheSpokenLanguageNeverTranslates(string code)
+    {
+        var options = new TranscriptionOptions { Language = code, KeepSpokenLanguage = true };
+
+        Assert.False(options.TranslateToEnglish);
+    }
+
+    [Fact]
+    public void ADefaultConfigStillTranslates()
+    {
+        // The setting arrived after people had installs; nobody who never touches it
+        // should see their messages change language.
+        Assert.True(new AppConfig().TranslateToEnglish);
     }
 
     [Fact]

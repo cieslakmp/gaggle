@@ -29,7 +29,7 @@ public static class ModelInstaller
             "a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002", 147_964_211),
         new("ggml-small.en.bin", "Small (English)", "~488 MB, best accuracy, ~2x slower",
             "c6138d6d58ecc8322097e0f987c32f1be8bb0a18532a3f88f734d1bbf9c41e5d", 487_614_201),
-        new("ggml-small.bin", "Small (multilingual)", "~488 MB, needed for Polish/German/Spanish",
+        new("ggml-small.bin", "Small (multilingual)", "~488 MB, needed for any language but English",
             "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b", 487_601_967),
         new("ggml-medium.bin", "Medium (multilingual)", "~1.5 GB, best non-English accuracy, ~3x slower",
             "6c14d5adee5f86394037b4e4e8b59f1673b6cee10e3cf0b11bbdbee79c156208", 1_533_763_059),

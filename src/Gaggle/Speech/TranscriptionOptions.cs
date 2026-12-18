@@ -32,11 +32,20 @@ public readonly record struct TranscriptionOptions
     public int AudioContextSize { get; init; }
 
     /// <summary>
-    /// True when the transcript needs Whisper's translate task. Everything that is not
-    /// explicitly English gets it, "auto" included: under auto-detection the spoken
-    /// language is unknown until decoding has already started.
+    /// Types the speech in the language it was spoken in, rather than translating it.
+    /// Off by default, which is the behaviour from before the setting existed. Phrased
+    /// as the opt-out so that a default-constructed value keeps translating: this is a
+    /// struct, and a struct's default is all zeros.
     /// </summary>
-    public bool TranslateToEnglish => !SpokenLanguage.IsEnglish(Language);
+    public bool KeepSpokenLanguage { get; init; }
+
+    /// <summary>
+    /// True when the transcript needs Whisper's translate task. Everything that is not
+    /// explicitly English gets it, "auto" included — under auto-detection the spoken
+    /// language is unknown until decoding has already started — unless the pilot has
+    /// asked for the speech as spoken.
+    /// </summary>
+    public bool TranslateToEnglish => !KeepSpokenLanguage && !SpokenLanguage.IsEnglish(Language);
 
     /// <summary>
     /// Encoder positions worth spending on a clip of the given length.

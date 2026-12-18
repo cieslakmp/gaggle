@@ -288,7 +288,7 @@ that reason — do not remove either, or change their defaults, without being as
 Hands-free is `ReviewBeforeSending: false`, and it is opt-in for VR, where the overlay
 cannot be seen or answered. With it on the RMS gate and `MessageSanitiser` stop being the
 second line of defence and become the only one, so anything that weakens them weighs more
-than it looks. Three things follow, and none are obvious from the code:
+than it looks. Four things follow, and none are obvious from the code:
 
 - The watchdog **discards** what it stops. Holding past the limit is the cancel gesture —
   the only one hands-free has, because there is no overlay to read and no Escape to aim at
@@ -296,7 +296,13 @@ than it looks. Three things follow, and none are obvious from the code:
   hands-free some other way to abandon a message.
 - `SendOutcome.UnsupportedCharacters` means the message **was** sent — `ChatSender` taps
   the send key before it reports the characters it could not type — so it earns the sent
-  cue, not the dropped one.
+  cue, not the dropped one. When *nothing* in the message can be typed, it returns
+  `NothingToSend` without opening the chat prompt at all; that one is a real failure and
+  earns the dropped cue.
+- The per-language hallucination lists in `MessageSanitiser` are thinner than the
+  English one — four phrases against twenty — so hands-free with `TranslateToEnglish`
+  off is the thinnest net the app has. Only phrases actually seen from Whisper belong
+  there: a guess at what it might say is a real message that will one day be swallowed.
 - Toggling hands-free must call `DiscardPending()`. A transcript already awaiting Enter
   has the hook swallowing Enter and Escape, and would otherwise fire into chat on the next
   Enter pressed in Condor.

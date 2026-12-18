@@ -32,8 +32,9 @@ public sealed class WhisperTranscriber : IDisposable
 
     /// <summary>
     /// Transcribes a 16 kHz mono WAV stream, translating to English unless the spoken
-    /// language already is English. Returns the joined segment text, which still needs
-    /// sanitising before it goes anywhere near the chat prompt.
+    /// language already is English or the options ask for it as spoken. Returns the
+    /// joined segment text, which still needs sanitising before it goes anywhere near
+    /// the chat prompt.
     /// </summary>
     public async Task<string> TranscribeAsync(
         Stream wav,

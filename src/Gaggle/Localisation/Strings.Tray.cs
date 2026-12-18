@@ -26,6 +26,34 @@ public sealed partial class Strings
 
     public string AppLanguage => Pick("App language", "Język aplikacji");
 
+    /// <summary>
+    /// The switch inside the speech language menu between an international race, where
+    /// everything goes out in English, and a club race, where it goes out as spoken.
+    /// </summary>
+    public string TranslateToEnglishItem => Pick("Translate into English", "Tłumacz na angielski");
+
+    /// <summary>
+    /// The "auto" row while translation is off. "Any language → English" would be
+    /// wrong there: the output is whatever language was detected.
+    /// </summary>
+    public string DetectAutomatically => Pick("Detect automatically", "Wykryj automatycznie");
+
+    public string NowTranslating =>
+        Pick("Messages are translated into English", "Wiadomości są tłumaczone na angielski");
+
+    /// <summary>
+    /// The same, with the language left to detection, where naming one would be a lie.
+    /// </summary>
+    public string NowTypingAsDetected =>
+        Pick(
+            "Messages are typed as spoken, in whatever language is detected",
+            "Wiadomości są wpisywane tak jak mówisz, w wykrytym języku");
+
+    public string NowTypingAsSpoken(string language) =>
+        Pick(
+            $"Messages are typed as spoken: {language}",
+            $"Wiadomości są wpisywane tak, jak mówisz: {language}");
+
     public string PushToTalkSettings => Pick("Push-to-talk…", "Przycisk nadawania…");
 
     public string HandsFreeItem =>

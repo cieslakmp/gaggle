@@ -100,6 +100,13 @@ internal static class InputSender
     }
 
     /// <summary>
+    /// Whether this layout has a key for the character. A probe and nothing more: it
+    /// presses no keys, so it can be asked before the chat prompt is even open.
+    /// </summary>
+    public static bool CanTypeChar(char ch, IntPtr layout) =>
+        NativeMethods.VkKeyScanEx(ch, layout) != -1;
+
+    /// <summary>
     /// Types one character, pressing whatever modifiers the layout needs for it.
     /// Returns false when the character has no key on this layout (an em dash, say) —
     /// sanitise text before calling rather than relying on this.

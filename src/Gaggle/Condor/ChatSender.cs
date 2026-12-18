@@ -96,6 +96,16 @@ public sealed class ChatSender : IDisposable
 
         IntPtr layout = InputSender.GetLayoutFor(window);
 
+        // Not one character of this is typable here. Typed as spoken, a mis-detected
+        // language comes back in a script the layout has no keys for at all, and the
+        // macro would otherwise open the chat prompt, type nothing, and tap Enter on an
+        // empty line. What Condor makes of a blank message is its own business; a chat
+        // prompt left open instead would swallow the next keys pressed in the sim.
+        if (!message.Any(ch => InputSender.CanTypeChar(ch, layout)))
+        {
+            return new SendResult(SendOutcome.NothingToSend);
+        }
+
         // The PTT or confirm key may still be physically held; typing with Ctrl or
         // Shift stuck down would send the wrong characters entirely.
         InputSender.ReleaseHeldModifiers(layout);
