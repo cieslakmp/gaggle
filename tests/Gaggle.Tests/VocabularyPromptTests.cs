@@ -73,6 +73,16 @@ public class VocabularyPromptTests
     }
 
     [Fact]
+    public void AnEchoCutShortByTheLengthLimitIsStillAnEcho()
+    {
+        // MessageSanitiser truncates to MaxMessageLength before the guard sees the
+        // transcript, and the cut lands inside "Alzate Brianza".
+        Assert.True(VocabularyPrompt.IsEcho(
+            "Cornizzolo, Bisbino, Alzate",
+            "Cornizzolo, Bisbino, Alzate Brianza, Grigna, termica"));
+    }
+
+    [Fact]
     public void OneTermThatContainsAnotherIsNotAnEcho()
     {
         // A task sheet really does carry "Alzate" and "Alzate Brianza" both, and calling

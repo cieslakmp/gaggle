@@ -94,21 +94,20 @@ public static class VocabularyPrompt
         string said = Normalise(transcript);
         string[] terms = [.. prompt.Split(',').Select(Normalise).Where(term => term.Length > 0)];
 
-        // Whole terms, adjacent and in the prompt's order, and nothing besides. Counting
-        // the terms found anywhere in the transcript instead found "Alzate" a second time
-        // inside "Alzate Brianza", and swallowed a real call of the longer name.
+        // The terms from some point on, in the prompt's own order, with the transcript
+        // either all of them or the start of them — the sanitiser truncates before this
+        // runs, and the cut lands inside a term as often as not. It has to reach past
+        // the first term to count: matching each term wherever it appeared instead found
+        // "Alzate" a second time inside "Alzate Brianza", and swallowed a real call of
+        // the longer name.
         for (int first = 0; first < terms.Length - 1; first++)
         {
-            string run = terms[first];
+            string run = string.Join(' ', terms[first..]);
 
-            for (int next = first + 1; next < terms.Length; next++)
+            if (said.Length > terms[first].Length
+                && (run == said || run.StartsWith($"{said} ", StringComparison.Ordinal)))
             {
-                run = $"{run} {terms[next]}";
-
-                if (run == said)
-                {
-                    return true;
-                }
+                return true;
             }
         }
 
