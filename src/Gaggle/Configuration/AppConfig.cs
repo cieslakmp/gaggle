@@ -137,6 +137,14 @@ public sealed class AppConfig
     public bool TranslateToEnglish { get; set; } = true;
 
     /// <summary>
+    /// Words Whisper should expect — turnpoints, airfields, gliding terms, competition
+    /// numbers — handed to it as its initial prompt so it spells them right. Empty by
+    /// default. Keep it short: only about 450 characters are used, see
+    /// <see cref="VocabularyPrompt.MaxChars"/>.
+    /// </summary>
+    public IReadOnlyList<string> Vocabulary { get; set; } = [];
+
+    /// <summary>
     /// Decoder threads, or 0 for Whisper.net's default of every hardware thread.
     ///
     /// Transcription runs while Condor is rendering, so the default can leave the sim
@@ -234,6 +242,9 @@ public sealed class AppConfig
 
             // Configs written before joystick support only have TalkKey.
             loaded.PushToTalk ??= PttBinding.FromKey(loaded.TalkKey);
+
+            // A hand edit can write "Vocabulary": null, and every reader assumes a list.
+            loaded.Vocabulary ??= [];
 
             return loaded;
         }

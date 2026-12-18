@@ -66,6 +66,14 @@ public sealed class WhisperTranscriber : IDisposable
             .WithNoContext()
             .WithSingleSegment();
 
+        if (!string.IsNullOrWhiteSpace(options.Prompt))
+        {
+            // A fixed vocabulary, not the previous message: WithNoContext above still
+            // stops one chat line bleeding into the next. whisper.cpp puts the initial
+            // prompt in after it clears the past context, so the two coexist.
+            builder = builder.WithPrompt(options.Prompt);
+        }
+
         if (options.Threads > 0)
         {
             builder = builder.WithThreads(options.Threads);
